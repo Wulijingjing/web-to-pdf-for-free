@@ -292,6 +292,8 @@ function revealRecord(record) {
 
   if (record.pngBlob && state.pngUrl) {
     elements.imagePreview.hidden = false;
+    elements.imagePreview.style.width = `${record.width}px`;
+    elements.imagePreview.style.height = `${record.height}px`;
     elements.imagePreview.src = state.pngUrl;
     elements.pdfFrame.classList.remove('as-main-view');
     elements.imagePreview
@@ -300,6 +302,8 @@ function revealRecord(record) {
       .catch(() => setTimeout(hideLoading, 700));
   } else {
     elements.imagePreview.hidden = true;
+    elements.imagePreview.style.width = '';
+    elements.imagePreview.style.height = '';
     elements.pdfFrame.classList.add('as-main-view');
   }
 

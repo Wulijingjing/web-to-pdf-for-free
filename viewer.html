@@ -168,12 +168,12 @@
       position: relative;
       width: 100%;
       height: 100%;
-      overflow-x: hidden;
+      overflow-x: auto;
       overflow-y: auto;
       overscroll-behavior: contain;
       background: #fff;
     }
-    .preview-scroll::-webkit-scrollbar { width: 12px; }
+    .preview-scroll::-webkit-scrollbar { width: 12px; height: 12px; }
     .preview-scroll::-webkit-scrollbar-track {
       border-left: 1px solid #e7eef8;
       background: #f1f5f9;
@@ -190,8 +190,10 @@
       position: relative;
       z-index: 2;
       display: block;
-      width: 100%;
+      width: auto;
+      max-width: none;
       height: auto;
+      margin: 0 auto;
       background: #fff;
     }
     .image-preview[hidden] { display: none; }
