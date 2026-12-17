@@ -61,13 +61,13 @@ A free Chrome extension that scans a full web page or selected element, then ope
 
 ## 捐赠
 
-如果这个项目对你有帮助，欢迎通过支付宝扫码自愿捐赠，支持项目继续维护和改进。
+如果这个小工具帮你省下了几分钟，欢迎请作者喝杯冰可乐 🥤。
 
 <p align="center">
   <img src="assets/alipay-qr.jpg" alt="支付宝收款码" width="360">
 </p>
 
-**所有功能保持免费，捐赠完全自愿。** 不捐赠也可以使用全部功能；捐赠不会解锁额外功能，也不会带来付费或优先支持承诺。感谢你的支持！
+**所有功能保持免费，捐赠完全自愿。** 不捐也完全没关系，全部功能照常使用；捐了也不会解锁隐藏功能，只会让作者开心很久。感谢你的支持！
 
 ## 目录结构
 
@@ -102,4 +102,4 @@ A free Chrome extension that scans a full web page or selected element, then ope
 
 **web to PDF for free** is a Manifest V3 Chrome extension that scans the current page—or just a selected element—then opens a local preview with Download PDF, Download PNG and Print actions. A right-side Options button opens an in-page modal with file information. Processing happens locally in Chrome, with no data collection or network requests during export. The project is released under the MIT License.
 
-If this project helps you, optional donations are welcome via the Alipay QR code above. All features stay free, and donations never unlock additional features. Thank you for your support!
+If this little tool saves you a few minutes, feel free to buy the author a cold cola 🥤 via the Alipay QR code above. All features stay free, and donations never unlock hidden features. Thank you for your support!
