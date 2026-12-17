@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF 预览 - web to PDF for free</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #dbe3ef;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      background: #eef2f7;
+    }
+    button, a { font: inherit; }
+    .toolbar {
+      position: fixed;
+      z-index: 20;
+      inset: 0 0 auto 0;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, .97);
+      box-shadow: 0 4px 18px rgba(15, 23, 42, .08);
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 230px;
+      max-width: 30vw;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      border-radius: 9px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, .2);
+    }
+    .brand-copy { min-width: 0; }
+    .brand-copy strong {
+      display: block;
+      overflow: hidden;
+      color: #172033;
+      font-size: 14px;
+      line-height: 1.25;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .brand-copy span {
+      display: block;
+      overflow: hidden;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.25;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .actions {
+      position: absolute;
+      left: 50%;
+      display: flex;
+      gap: 10px;
+      transform: translateX(-50%);
+    }
+    .action-btn,
+    .options-btn,
+    .modal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform .16s ease, background .16s ease, border-color .16s ease, opacity .16s ease;
+    }
+    .action-btn {
+      border: 1px solid #111827;
+      color: #fff;
+      background: #111827;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, .2);
+    }
+    .action-btn:hover:not(:disabled) {
+      background: #030712;
+      transform: translateY(-1px);
+    }
+    .action-btn:disabled {
+      cursor: not-allowed;
+      opacity: .4;
+      box-shadow: none;
+    }
+    .action-btn svg,
+    .options-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .right-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+    .options-btn {
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      background: #fff;
+    }
+    .options-btn:hover {
+      border-color: #93c5fd;
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .stage {
+      position: fixed;
+      inset: 64px 0 0;
+      display: flex;
+      justify-content: center;
+      padding: 22px;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(37, 99, 235, .1), transparent 28%),
+        radial-gradient(circle at 92% 94%, rgba(14, 165, 233, .1), transparent 30%),
+        #eef2f7;
+    }
+    .viewer-shell {
+      position: relative;
+      width: min(1080px, 100%);
+      height: 100%;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 22px 64px rgba(15, 23, 42, .16);
+    }
+    #pdf-frame {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+    .viewer-loading {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      color: var(--muted);
+      background: #fff;
+      font-size: 15px;
+      line-height: 1.7;
+      text-align: center;
+      transition: opacity .2s ease;
+    }
+    .viewer-loading[hidden] { display: none; }
+    .viewer-loading.error { color: #b42318; }
+    .toast {
+      position: fixed;
+      z-index: 40;
+      left: 50%;
+      bottom: 24px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      color: #fff;
+      background: #111827;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, .28);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    dialog {
+      width: min(540px, calc(100vw - 32px));
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 22px;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 30px 90px rgba(15, 23, 42, .34);
+    }
+    dialog::backdrop {
+      background: rgba(15, 23, 42, .46);
+      backdrop-filter: blur(2px);
+    }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px 24px 16px;
+      border-bottom: 1px solid #e7eef8;
+      background: linear-gradient(135deg, #f8fbff, #eff6ff);
+    }
+    .eyebrow {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.25;
+      letter-spacing: -.3px;
+    }
+    .icon-close {
+      display: grid;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid #d7e2f0;
+      border-radius: 10px;
+      color: #475569;
+      background: #fff;
+      cursor: pointer;
+      font-size: 22px;
+      line-height: 1;
+    }
+    .icon-close:hover { color: #0f172a; background: #f8fafc; }
+    .modal-body { padding: 20px 24px 24px; }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .info-item {
+      min-width: 0;
+      padding: 13px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      background: #f8fafc;
+    }
+    .info-item.wide { grid-column: 1 / -1; }
+    .info-item span {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .info-item strong {
+      display: block;
+      overflow-wrap: anywhere;
+      color: #172033;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .mode-pill {
+      display: inline-flex !important;
+      width: fit-content;
+      padding: 3px 9px;
+      border: 1px solid #bfdbfe;
+      border-radius: 99px;
+      color: #1d4ed8 !important;
+      background: #eff6ff;
+      font-size: 12px !important;
+    }
+    .options-note {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border: 1px solid #bfdbfe;
+      border-radius: 13px;
+      color: #1e3a8a;
+      background: #eff6ff;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .options-note strong { display: block; margin-bottom: 2px; }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .modal-btn {
+      height: 40px;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      background: #fff;
+    }
+    .modal-btn:hover {
+      border-color: #93c5fd;
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .modal-btn.primary {
+      margin-left: auto;
+      border-color: var(--blue);
+      color: #fff;
+      background: var(--blue);
+    }
+    .modal-btn.primary:hover { background: #1d4ed8; }
+    .modal-btn.donate {
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+      background: #eff6ff;
+    }
+    @media (max-width: 900px) {
+      .brand { min-width: 0; }
+      .brand-copy { display: none; }
+      .action-btn { padding: 0 12px; }
+      .options-btn { padding: 0 12px; }
+    }
+    @media (max-width: 700px) {
+      .brand { display: none; }
+      .actions {
+        position: static;
+        margin: 0 auto;
+        transform: none;
+      }
+      .action-btn { height: 40px; padding: 0 10px; font-size: 13px; }
+      .options-btn { width: 42px; padding: 0; }
+      .options-btn span { display: none; }
+      .stage { padding: 12px; }
+      .info-grid { grid-template-columns: 1fr; }
+      .info-item.wide { grid-column: auto; }
+      .modal-btn.primary { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand">
+      <img src="icons/icon128.png" alt="">
+      <div class="brand-copy">
+        <strong>web to PDF for free</strong>
+        <span id="brand-subtitle">正在加载预览…</span>
+      </div>
+    </div>
+
+    <div class="actions" role="group" aria-label="预览操作">
+      <button class="action-btn" id="download-pdf" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+        下载 PDF
+      </button>
+      <button class="action-btn" id="download-png" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m5 17 4.5-4.5 3 3 2.5-2.5L19 17"/></svg>
+        下载 PNG
+      </button>
+      <button class="action-btn" id="print-pdf" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>
+        打印
+      </button>
+    </div>
+
+    <div class="right-actions">
+      <button class="options-btn" id="options-button" type="button" aria-haspopup="dialog" aria-controls="options-dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.86 2.86-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.56v-.1A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.86-2.86.06-.06A1.7 1.7 0 0 0 4.2 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H2.4V9.56h.1A1.7 1.7 0 0 0 4.2 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06L6.66 3.8l.06.06A1.7 1.7 0 0 0 8.6 4.2a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V2.4h4v.1A1.7 1.7 0 0 0 15 4.2a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.86 2.86-.06.06A1.7 1.7 0 0 0 19.4 8.6c.15.4.37.75.7 1 .3.25.7.4 1.1.4h.1v4h-.1a1.7 1.7 0 0 0-1.8 1Z"/></svg>
+        <span>选项</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="viewer-shell" aria-label="PDF 预览内容">
+      <iframe id="pdf-frame" title="PDF 预览"></iframe>
+      <div class="viewer-loading" id="viewer-loading">正在加载本地预览…</div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="options-dialog" aria-labelledby="options-title">
+    <div class="modal-head">
+      <div>
+        <span class="eyebrow">预览选项</span>
+        <h2 id="options-title">导出内容与文件信息</h2>
+      </div>
+      <button class="icon-close" id="close-options-icon" type="button" aria-label="关闭选项">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-grid">
+        <div class="info-item">
+          <span>导出范围</span>
+          <strong><span class="mode-pill" id="info-mode">—</span></strong>
+        </div>
+        <div class="info-item">
+          <span>生成时间</span>
+          <strong id="info-time">—</strong>
+        </div>
+        <div class="info-item wide">
+          <span>页面标题</span>
+          <strong id="info-title">—</strong>
+        </div>
+        <div class="info-item wide">
+          <span>PDF 文件</span>
+          <strong id="info-pdf">—</strong>
+        </div>
+        <div class="info-item wide">
+          <span>PNG 图片</span>
+          <strong id="info-png">—</strong>
+        </div>
+        <div class="info-item wide">
+          <span>页面尺寸</span>
+          <strong id="info-size">—</strong>
+        </div>
+      </div>
+      <div class="options-note">
+        <strong>操作说明</strong>
+        下载 PDF、下载 PNG 和打印都在顶部工具栏直接完成；此选项信息只在当前弹窗中显示，不会跳转到新的设置页面。
+      </div>
+      <div class="modal-actions">
+        <a class="modal-btn donate" href="donate.html" target="_blank" rel="noopener noreferrer">♥ 捐赠支持</a>
+        <a class="modal-btn" id="repo-link" href="https://github.com/Wulijingjing/web-to-pdf-for-free" target="_blank" rel="noopener noreferrer">GitHub 开源仓库</a>
+        <button class="modal-btn primary" id="close-options-button" type="button">关闭</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="viewer.js"></script>
+</body>
+</html>
