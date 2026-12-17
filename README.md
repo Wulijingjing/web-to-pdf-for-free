@@ -3,6 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Chrome Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-2563eb.svg)](manifest.json)
 [![Free](https://img.shields.io/badge/Price-Free-16a34a.svg)](#捐赠)
+[![Donate with Alipay](https://img.shields.io/badge/Donate-Alipay-1677ff.svg)](DONATE.md)
 
 一个免费、轻量的 Chrome 扩展：将当前网页整页或指定页面元素直接导出为 PDF。所有处理都在本地 Chrome 中完成，不上传页面内容。
 
@@ -36,7 +37,7 @@ A free Chrome extension that exports a full web page or a selected element to PD
 
 ## 权限与隐私
 
-本扩展不收集、不上传、不出售用户数据。只有在导出期间才会临时附加到当前标签页，并在完成或失败后立即取消附加。用户主动点击捐赠或源码按钮时，浏览器才会打开相应的外部网页。
+本扩展不收集、不上传、不出售用户数据。只有在导出期间才会临时附加到当前标签页，并在完成或失败后立即取消附加。捐赠页是扩展内置页面；只有点击 GitHub 源码链接时，浏览器才会打开外部网页。
 
 | 权限 | 用途 |
 | --- | --- |
@@ -58,16 +59,19 @@ A free Chrome extension that exports a full web page or a selected element to PD
 
 所有功能保持免费，捐赠完全自愿，也不会带来功能差异或优先支持承诺。
 
-当前接入的捐赠入口是 [GitHub Sponsors](https://github.com/sponsors/Wulijingjing)。维护者完成 GitHub Sponsors 入驻后即可直接收款；也可以修改 [config.js](config.js) 中的 `donationUrl` 切换到爱发电、Ko-fi、PayPal 等其他渠道。
+当前捐赠入口是本地打包的支付宝收款码。点击扩展弹窗中的“捐赠支持”会打开 `donate.html`，展示收款码和自愿捐赠说明；也可以直接查看 [DONATE.md](DONATE.md)。收款码由扩展本地加载，不会自动联网。
 
-仓库同时包含 [`.github/FUNDING.yml`](.github/FUNDING.yml)，用于在 GitHub 页面显示赞助入口。
+仓库同时包含 [`.github/FUNDING.yml`](.github/FUNDING.yml)，GitHub 上的赞助入口指向 [DONATE.md](DONATE.md)。捐赠页面配置位于 [config.js](config.js) 的 `donationPage`。
 
 ## 目录结构
 
 ```text
 .
 ├── background.js      # Service Worker、PDF 导出流程
-├── config.js          # 项目与捐赠链接配置
+├── assets/            # 支付宝收款码等静态资源
+├── config.js          # 项目与捐赠页面配置
+├── donate.html        # 本地捐赠页面
+├── DONATE.md          # GitHub 捐赠说明
 ├── manifest.json      # Manifest V3
 ├── offscreen.html     # 本地 Blob URL 文档
 ├── offscreen.js
@@ -90,4 +94,4 @@ A free Chrome extension that exports a full web page or a selected element to PD
 
 **web to PDF for free** is a Manifest V3 Chrome extension that exports the current page—or just a selected element—to a PDF file. PDF generation happens locally with Chrome's print engine. The extension collects no data and makes no network requests during export. Donations are optional and never gate features. The project is released under the MIT License.
 
-Donation configuration lives in [`config.js`](config.js), and GitHub funding metadata lives in [`.github/FUNDING.yml`](.github/FUNDING.yml).
+Donations use a locally bundled Alipay QR page configured in [`config.js`](config.js) and documented in [`DONATE.md`](DONATE.md). GitHub funding metadata lives in [`.github/FUNDING.yml`](.github/FUNDING.yml).

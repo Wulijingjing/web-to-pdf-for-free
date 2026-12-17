@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>支持 web to PDF for free</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #dbe5f1;
+      --surface: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 40px 20px;
+      color: var(--ink);
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(37, 99, 235, .18), transparent 28%),
+        radial-gradient(circle at 88% 94%, rgba(14, 165, 233, .14), transparent 30%),
+        linear-gradient(145deg, #f8fbff 0%, #edf4ff 100%);
+    }
+    .shell {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, .94);
+      box-shadow: 0 30px 80px rgba(30, 64, 175, .16);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 28px 34px 22px;
+      border-bottom: 1px solid #e7eef8;
+    }
+    header img {
+      width: 56px;
+      height: 56px;
+      border-radius: 15px;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, .22);
+    }
+    h1 {
+      margin: 0 0 5px;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.1;
+      letter-spacing: -.7px;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    main { padding: 28px 34px 36px; }
+    .notice {
+      padding: 16px 18px;
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .notice strong { color: var(--blue-dark); }
+    .qr-card {
+      width: min(430px, 100%);
+      margin: 28px auto 22px;
+      padding: 18px 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: 0 18px 50px rgba(15, 23, 42, .12);
+      text-align: center;
+    }
+    .qr-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+    }
+    .qr-title {
+      margin: 16px 0 5px;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .qr-help {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      color: var(--blue-dark);
+      background: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .button:hover { background: #eff6ff; border-color: #93c5fd; }
+    footer {
+      padding: 0 34px 30px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: center;
+    }
+    @media (max-width: 560px) {
+      body { padding: 18px 12px; }
+      header, main { padding-left: 20px; padding-right: 20px; }
+      footer { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <img src="icons/icon128.png" alt="">
+      <div>
+        <h1>支持 web to PDF for free</h1>
+        <p>感谢你愿意支持这个开源项目</p>
+      </div>
+    </header>
+    <main>
+      <div class="notice">
+        <strong>所有功能保持免费，捐赠完全自愿。</strong>
+        不捐赠也可以使用全部功能；捐赠不会解锁额外功能，也不构成付费服务承诺。
+      </div>
+      <section class="qr-card" aria-label="支付宝捐赠收款码">
+        <img src="assets/alipay-qr.jpg" alt="支付宝收款码">
+        <div class="qr-title">支付宝扫码自愿捐赠</div>
+        <p class="qr-help">打开支付宝，使用“扫一扫”扫描上方收款码。捐赠前请确认收款方信息。</p>
+      </section>
+      <div class="actions">
+        <a class="button" href="https://github.com/Wulijingjing/web-to-pdf-for-free" target="_blank" rel="noopener noreferrer">查看 GitHub 开源仓库</a>
+        <a class="button" href="https://github.com/Wulijingjing/web-to-pdf-for-free/blob/main/DONATE.md" target="_blank" rel="noopener noreferrer">查看捐赠说明</a>
+      </div>
+    </main>
+    <footer>本页面与收款码均随扩展在本地加载；只有点击 GitHub 链接时才会打开外部网页。</footer>
+  </div>
+</body>
+</html>

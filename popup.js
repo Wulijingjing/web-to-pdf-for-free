@@ -6,8 +6,15 @@ document.querySelectorAll('button[data-mode]').forEach((btn) => {
   });
 });
 
-function openExternalPage(url) {
-  if (typeof url !== 'string' || !/^https:\/\//.test(url)) return;
+function openProjectPage(target) {
+  let url;
+  if (target === 'donate.html') {
+    url = chrome.runtime.getURL(target);
+  } else if (typeof target === 'string' && /^https:\/\//.test(target)) {
+    url = target;
+  } else {
+    return;
+  }
   chrome.tabs.create({ url });
   window.close();
 }
@@ -15,9 +22,9 @@ function openExternalPage(url) {
 const publicConfig = globalThis.WEB_TO_PDF_CONFIG || {};
 
 document.getElementById('donate-button')?.addEventListener('click', () => {
-  openExternalPage(publicConfig.donationUrl);
+  openProjectPage(publicConfig.donationPage);
 });
 
 document.getElementById('source-button')?.addEventListener('click', () => {
-  openExternalPage(publicConfig.projectUrl);
+  openProjectPage(publicConfig.projectUrl);
 });
