@@ -142,7 +142,12 @@ function getInitialLanguage() {
     const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
     if (stored && translations[stored]) return stored;
   } catch (_) {}
-  return 'zh-CN';
+  let browserLanguage = '';
+  try {
+    browserLanguage = globalThis.chrome?.i18n?.getUILanguage?.() || '';
+  } catch (_) {}
+  browserLanguage = browserLanguage || navigator.language || navigator.languages?.[0] || 'en';
+  return /^zh(?:\b|[-_])/i.test(browserLanguage) ? 'zh-CN' : 'en';
 }
 
 function getPreviewId() {
