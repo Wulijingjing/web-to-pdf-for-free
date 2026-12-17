@@ -37,7 +37,7 @@ A free Chrome extension that exports a full web page or a selected element to PD
 
 ## 权限与隐私
 
-本扩展不收集、不上传、不出售用户数据。只有在导出期间才会临时附加到当前标签页，并在完成或失败后立即取消附加。捐赠页是扩展内置页面；只有点击 GitHub 源码链接时，浏览器才会打开外部网页。
+本扩展不收集、不上传、不出售用户数据。只有在导出期间才会临时附加到当前标签页，并在完成或失败后立即取消附加。导出过程不联网；只有你主动点击捐赠或 GitHub 链接时，才会打开对应页面。
 
 | 权限 | 用途 |
 | --- | --- |
@@ -57,11 +57,13 @@ A free Chrome extension that exports a full web page or a selected element to PD
 
 ## 捐赠
 
-所有功能保持免费，捐赠完全自愿，也不会带来功能差异或优先支持承诺。
+如果这个项目对你有帮助，欢迎通过支付宝扫码自愿捐赠，支持项目继续维护和改进。
 
-当前捐赠入口是本地打包的支付宝收款码。点击扩展弹窗中的“捐赠支持”会打开 `donate.html`，展示收款码和自愿捐赠说明；也可以直接查看 [DONATE.md](DONATE.md)。收款码由扩展本地加载，不会自动联网。
+<p align="center">
+  <img src="assets/alipay-qr.jpg" alt="支付宝收款码" width="360">
+</p>
 
-仓库同时包含 [`.github/FUNDING.yml`](.github/FUNDING.yml)，GitHub 上的赞助入口指向 [DONATE.md](DONATE.md)。捐赠页面配置位于 [config.js](config.js) 的 `donationPage`。
+**所有功能保持免费，捐赠完全自愿。** 不捐赠也可以使用全部功能；捐赠不会解锁额外功能，也不会带来付费或优先支持承诺。感谢你的支持！
 
 ## 目录结构
 
@@ -92,6 +94,6 @@ A free Chrome extension that exports a full web page or a selected element to PD
 
 ## English summary
 
-**web to PDF for free** is a Manifest V3 Chrome extension that exports the current page—or just a selected element—to a PDF file. PDF generation happens locally with Chrome's print engine. The extension collects no data and makes no network requests during export. Donations are optional and never gate features. The project is released under the MIT License.
+**web to PDF for free** is a Manifest V3 Chrome extension that exports the current page—or just a selected element—to a PDF file. PDF generation happens locally with Chrome's print engine. The extension collects no data and makes no network requests during export. The project is released under the MIT License.
 
-Donations use a locally bundled Alipay QR page configured in [`config.js`](config.js) and documented in [`DONATE.md`](DONATE.md). GitHub funding metadata lives in [`.github/FUNDING.yml`](.github/FUNDING.yml).
+If this project helps you, optional donations are welcome via the Alipay QR code above. All features stay free, and donations never unlock additional features. Thank you for your support!
