@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "web to PDF for free",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "免费扫描并预览当前网页或指定元素，支持下载 PDF、PNG 和本地打印，不上传页面内容。",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "debugger", "scripting", "downloads", "offscreen"],

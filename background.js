@@ -12,6 +12,11 @@ const PREVIEW_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_PREVIEWS = 10;
 const pendingScans = new Map();
 
+// Keep the toolbar icon unobstructed and clear any badge left by an older version.
+clearBadge();
+chrome.runtime.onInstalled.addListener(clearBadge);
+chrome.runtime.onStartup.addListener(clearBadge);
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg?.type === 'start') {
     // Acknowledge first so the popup can close immediately.
@@ -338,9 +343,9 @@ async function getActiveTab() {
   return tab;
 }
 
-function setBadge(text, color, title) {
-  chrome.action.setBadgeBackgroundColor({ color });
-  chrome.action.setBadgeText({ text });
+function setBadge(_text, _color, title) {
+  // Status stays in the tooltip only; never cover the toolbar icon with badge text.
+  chrome.action.setBadgeText({ text: '' });
   chrome.action.setTitle({ title: title || 'web to PDF for free' });
 }
 
