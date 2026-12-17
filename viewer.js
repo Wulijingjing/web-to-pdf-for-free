@@ -1,8 +1,90 @@
 const PREVIEW_DB_NAME = 'web-to-pdf-for-free-previews';
 const PREVIEW_STORE_NAME = 'previews';
+const LANGUAGE_STORAGE_KEY = 'web-to-pdf-viewer-language';
+
+const translations = {
+  'zh-CN': {
+    downloadPdf: '下载 PDF',
+    downloadPng: '下载 PNG',
+    print: '打印',
+    donate: '捐赠',
+    options: '选项',
+    optionsEyebrow: '预览选项',
+    optionsTitle: '导出内容与文件信息',
+    scope: '导出范围',
+    generatedAt: '生成时间',
+    pageTitle: '页面标题',
+    pdfFile: 'PDF 文件',
+    pngFile: 'PNG 图片',
+    pageSize: '页面尺寸',
+    languageTitle: '界面语言',
+    languageHelp: '切换预览页与选项弹窗的显示语言。',
+    noteTitle: '操作说明',
+    noteBody: '下载 PDF、下载 PNG 和打印都在顶部工具栏直接完成；此选项信息只在当前弹窗中显示，不会跳转到新的设置页面。',
+    donateAction: '♥ 捐赠支持',
+    repoAction: 'GitHub 开源仓库',
+    closeLabel: '关闭',
+    closeIconLabel: '关闭选项',
+    loading: '正在加载本地预览…',
+    pdfFrameTitle: 'PDF 预览',
+    previewAlt: '页面预览',
+    previewTitle: 'PDF 预览',
+    unavailable: '预览不可用',
+    modeFullpage: '整页',
+    modeElement: '页面元素',
+    pdfDownloaded: 'PDF 已开始下载',
+    pngDownloaded: 'PNG 已开始下载',
+    printFailed: '无法调用打印，请使用 PDF 预览区域中的打印按钮',
+    pngMissing: '未生成（页面过大或截图失败），PDF 仍可正常使用',
+    truncatedSuffix: '（高度超过 Chrome 200 英寸上限，底部已截断）',
+    missingId: '缺少预览编号，请重新从扩展导出页面。',
+    expired: '这个预览已过期或不存在，请重新导出页面。',
+    loadFailed: '读取本地预览失败，请重新导出页面。',
+  },
+  en: {
+    downloadPdf: 'Download PDF',
+    downloadPng: 'Download PNG',
+    print: 'Print',
+    donate: 'Donate',
+    options: 'Options',
+    optionsEyebrow: 'PREVIEW OPTIONS',
+    optionsTitle: 'Export details and file information',
+    scope: 'Export scope',
+    generatedAt: 'Created at',
+    pageTitle: 'Page title',
+    pdfFile: 'PDF file',
+    pngFile: 'PNG image',
+    pageSize: 'Page size',
+    languageTitle: 'Interface language',
+    languageHelp: 'Change the language used by the preview page and options dialog.',
+    noteTitle: 'How it works',
+    noteBody: 'Download PDF, Download PNG and Print are available directly in the top toolbar. These options are shown only in this dialog and do not open another settings page.',
+    donateAction: '♥ Support this project',
+    repoAction: 'GitHub repository',
+    closeLabel: 'Close',
+    closeIconLabel: 'Close options',
+    loading: 'Loading local preview…',
+    pdfFrameTitle: 'PDF preview',
+    previewAlt: 'Page preview',
+    previewTitle: 'PDF preview',
+    unavailable: 'Preview unavailable',
+    modeFullpage: 'Full page',
+    modeElement: 'Page element',
+    pdfDownloaded: 'PDF download started',
+    pngDownloaded: 'PNG download started',
+    printFailed: 'Could not open Print. Use the print control in the PDF preview area instead.',
+    pngMissing: 'Not generated (page too large or screenshot failed). The PDF is still available.',
+    truncatedSuffix: ' (height exceeded Chrome’s 200-inch limit; the bottom was truncated)',
+    missingId: 'The preview ID is missing. Export the page again from the extension.',
+    expired: 'This preview has expired or no longer exists. Export the page again.',
+    loadFailed: 'Could not read the local preview. Export the page again.',
+  },
+};
 
 const elements = {
   brandSubtitle: document.getElementById('brand-subtitle'),
+  previewScroll: document.getElementById('preview-scroll'),
+  imagePreview: document.getElementById('image-preview'),
   pdfFrame: document.getElementById('pdf-frame'),
   viewerLoading: document.getElementById('viewer-loading'),
   downloadPdf: document.getElementById('download-pdf'),
@@ -20,14 +102,30 @@ const elements = {
   infoSize: document.getElementById('info-size'),
   repoLink: document.getElementById('repo-link'),
   toast: document.getElementById('toast'),
+  languageButtons: [...document.querySelectorAll('[data-language]')],
 };
 
 const state = {
+  language: 'zh-CN',
   record: null,
   pdfUrl: null,
   pngUrl: null,
   toastTimer: null,
+  toastKey: null,
+  errorKey: null,
 };
+
+function t(key) {
+  return translations[state.language]?.[key] || translations['zh-CN'][key] || key;
+}
+
+function getInitialLanguage() {
+  try {
+    const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (stored && translations[stored]) return stored;
+  } catch (_) {}
+  return 'zh-CN';
+}
 
 function getPreviewId() {
   return new URLSearchParams(location.search).get('id');
@@ -43,7 +141,7 @@ function openPreviewDb() {
       }
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error || new Error('无法读取本地预览存储'));
+    request.onerror = () => reject(request.error || new Error('Could not open local preview storage'));
   });
 }
 
@@ -54,7 +152,7 @@ async function loadPreview(id) {
       const tx = db.transaction(PREVIEW_STORE_NAME, 'readonly');
       const request = tx.objectStore(PREVIEW_STORE_NAME).get(id);
       request.onsuccess = () => resolve(request.result || null);
-      request.onerror = () => reject(request.error || new Error('无法读取预览'));
+      request.onerror = () => reject(request.error || new Error('Could not read preview'));
     });
   } finally {
     db.close();
@@ -70,7 +168,7 @@ function formatBytes(bytes) {
 
 function formatTime(timestamp) {
   if (!Number.isFinite(timestamp)) return '—';
-  return new Intl.DateTimeFormat('zh-CN', {
+  return new Intl.DateTimeFormat(state.language === 'en' ? 'en-US' : 'zh-CN', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -82,60 +180,120 @@ function formatTime(timestamp) {
 }
 
 function modeLabel(mode) {
-  return mode === 'element' ? '页面元素' : '整页';
-}
-
-function showToast(message) {
-  if (state.toastTimer) clearTimeout(state.toastTimer);
-  elements.toast.textContent = message;
-  elements.toast.classList.add('show');
-  state.toastTimer = setTimeout(() => elements.toast.classList.remove('show'), 2200);
-}
-
-function showError(message) {
-  elements.viewerLoading.hidden = false;
-  elements.viewerLoading.classList.add('error');
-  elements.viewerLoading.textContent = message;
-  elements.brandSubtitle.textContent = '预览不可用';
-  elements.downloadPdf.disabled = true;
-  elements.downloadPng.disabled = true;
-  elements.printPdf.disabled = true;
+  return mode === 'element' ? t('modeElement') : t('modeFullpage');
 }
 
 function populateOptions(record) {
   elements.infoMode.textContent = modeLabel(record.mode);
   elements.infoTime.textContent = formatTime(record.createdAt);
-  elements.infoTitle.textContent = record.title || '未命名页面';
+  elements.infoTitle.textContent = record.title || '—';
   elements.infoPdf.textContent = `${record.filename} · ${formatBytes(record.pdfBlob?.size)}`;
-  if (record.pngBlob) {
-    elements.infoPng.textContent = `${record.pngFilename} · ${formatBytes(record.pngBlob.size)}`;
-  } else {
-    elements.infoPng.textContent = '未生成（页面过大或截图失败），PDF 仍可正常使用';
-  }
-  const suffix = record.truncated ? '（高度超过 Chrome 200 英寸上限，底部已截断）' : '';
-  elements.infoSize.textContent = `${record.width} × ${record.height} px${suffix}`;
+  elements.infoPng.textContent = record.pngBlob
+    ? `${record.pngFilename} · ${formatBytes(record.pngBlob.size)}`
+    : t('pngMissing');
+  elements.infoSize.textContent = `${record.width} × ${record.height} px${record.truncated ? t('truncatedSuffix') : ''}`;
 }
 
-function renderRecord(record) {
+function updateDynamicText() {
+  if (!state.record) return;
+  elements.brandSubtitle.textContent = `${modeLabel(state.record.mode)} · ${state.record.filename}`;
+  document.title = `${state.record.title || t('previewTitle')} - web to PDF for free`;
+  populateOptions(state.record);
+  elements.downloadPng.title = state.record.pngBlob ? '' : t('pngMissing');
+}
+
+function applyLanguage(language) {
+  state.language = translations[language] ? language : 'zh-CN';
+  document.documentElement.lang = state.language;
+
+  document.querySelectorAll('[data-i18n]').forEach((element) => {
+    element.textContent = t(element.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach((element) => {
+    element.setAttribute('aria-label', t(element.dataset.i18nAria));
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach((element) => {
+    element.setAttribute('title', t(element.dataset.i18nTitle));
+  });
+
+  elements.imagePreview.alt = t('previewAlt');
+  elements.languageButtons.forEach((button) => {
+    const active = button.dataset.language === state.language;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+
+  if (state.record) updateDynamicText();
+  else if (state.errorKey) elements.viewerLoading.textContent = t(state.errorKey);
+  else elements.brandSubtitle.textContent = t('loading');
+  if (state.toastKey) elements.toast.textContent = t(state.toastKey);
+}
+
+function showToast(key) {
+  if (state.toastTimer) clearTimeout(state.toastTimer);
+  state.toastKey = key;
+  elements.toast.textContent = t(key);
+  elements.toast.classList.add('show');
+  state.toastTimer = setTimeout(() => {
+    elements.toast.classList.remove('show');
+    state.toastKey = null;
+  }, 2200);
+}
+
+function showError(key) {
+  state.errorKey = key;
+  elements.viewerLoading.hidden = false;
+  elements.viewerLoading.classList.add('error');
+  elements.viewerLoading.textContent = t(key);
+  elements.brandSubtitle.textContent = t('unavailable');
+  elements.downloadPdf.disabled = true;
+  elements.downloadPng.disabled = true;
+  elements.printPdf.disabled = true;
+}
+
+function hideLoading() {
+  elements.viewerLoading.hidden = true;
+}
+
+function revealRecord(record) {
   state.record = record;
   state.pdfUrl = URL.createObjectURL(record.pdfBlob);
   if (record.pngBlob) state.pngUrl = URL.createObjectURL(record.pngBlob);
 
-  elements.brandSubtitle.textContent = `${modeLabel(record.mode)} · ${record.filename}`;
-  document.title = `${record.title || 'PDF 预览'} - web to PDF for free`;
-  populateOptions(record);
-
+  elements.previewScroll.scrollTop = 0;
   elements.pdfFrame.src = `${state.pdfUrl}#toolbar=0&navpanes=0&view=FitH`;
-  const hideLoading = () => {
-    elements.viewerLoading.hidden = true;
-  };
-  elements.pdfFrame.addEventListener('load', hideLoading, { once: true });
-  setTimeout(hideLoading, 1200);
+  elements.pdfFrame.addEventListener(
+    'load',
+    () => {
+      elements.printPdf.disabled = false;
+      if (!record.pngBlob) hideLoading();
+    },
+    { once: true }
+  );
+
+  if (record.pngBlob && state.pngUrl) {
+    elements.imagePreview.hidden = false;
+    elements.imagePreview.src = state.pngUrl;
+    elements.pdfFrame.classList.remove('as-main-view');
+    elements.imagePreview
+      .decode()
+      .then(hideLoading)
+      .catch(() => setTimeout(hideLoading, 700));
+  } else {
+    elements.imagePreview.hidden = true;
+    elements.pdfFrame.classList.add('as-main-view');
+  }
 
   elements.downloadPdf.disabled = false;
-  elements.printPdf.disabled = false;
   elements.downloadPng.disabled = !record.pngBlob;
-  elements.downloadPng.title = record.pngBlob ? '' : '此页面未能生成 PNG';
+  elements.downloadPng.title = record.pngBlob ? '' : t('pngMissing');
+  elements.printPdf.disabled = true;
+  setTimeout(() => {
+    elements.printPdf.disabled = false;
+    hideLoading();
+  }, 1500);
+
+  updateDynamicText();
 }
 
 async function downloadUrl(url, filename) {
@@ -163,16 +321,13 @@ function printPdf() {
     elements.pdfFrame.contentWindow.print();
   } catch (error) {
     console.warn('[viewer-print]', error);
-    showToast('无法调用打印，请使用 PDF 预览区域中的打印按钮');
+    showToast('printFailed');
   }
 }
 
 function openOptions() {
-  if (typeof elements.optionsDialog.showModal === 'function') {
-    elements.optionsDialog.showModal();
-  } else {
-    elements.optionsDialog.setAttribute('open', '');
-  }
+  if (typeof elements.optionsDialog.showModal === 'function') elements.optionsDialog.showModal();
+  else elements.optionsDialog.setAttribute('open', '');
 }
 
 function closeOptions() {
@@ -184,13 +339,13 @@ function bindEvents() {
   elements.downloadPdf.addEventListener('click', async () => {
     if (!state.record || !state.pdfUrl) return;
     await downloadUrl(state.pdfUrl, state.record.filename);
-    showToast('PDF 已开始下载');
+    showToast('pdfDownloaded');
   });
 
   elements.downloadPng.addEventListener('click', async () => {
     if (!state.record || !state.pngUrl) return;
     await downloadUrl(state.pngUrl, state.record.pngFilename);
-    showToast('PNG 已开始下载');
+    showToast('pngDownloaded');
   });
 
   elements.printPdf.addEventListener('click', printPdf);
@@ -201,28 +356,39 @@ function bindEvents() {
     if (event.target === elements.optionsDialog) closeOptions();
   });
 
+  elements.languageButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const language = button.dataset.language;
+      try {
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+      } catch (_) {}
+      applyLanguage(language);
+    });
+  });
+
   const projectUrl = globalThis.WEB_TO_PDF_CONFIG?.projectUrl;
   if (projectUrl) elements.repoLink.href = projectUrl;
 }
 
 async function init() {
+  applyLanguage(getInitialLanguage());
   bindEvents();
   const id = getPreviewId();
   if (!id) {
-    showError('缺少预览编号，请重新从扩展导出页面。');
+    showError('missingId');
     return;
   }
 
   try {
     const record = await loadPreview(id);
     if (!record?.pdfBlob) {
-      showError('这个预览已过期或不存在，请重新导出页面。');
+      showError('expired');
       return;
     }
-    renderRecord(record);
+    revealRecord(record);
   } catch (error) {
     console.error('[viewer]', error);
-    showError('读取本地预览失败，请重新导出页面。');
+    showError('loadFailed');
   }
 }
 

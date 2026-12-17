@@ -21,7 +21,7 @@
       overflow: hidden;
       color: var(--ink);
       font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
-      background: #eef2f7;
+      background: #fff;
     }
     button, a { font: inherit; }
     .toolbar {
@@ -33,7 +33,7 @@
       align-items: center;
       padding: 0 22px;
       border-bottom: 1px solid var(--line);
-      background: rgba(255, 255, 255, .97);
+      background: rgba(255, 255, 255, .98);
       box-shadow: 0 4px 18px rgba(15, 23, 42, .08);
       backdrop-filter: blur(12px);
     }
@@ -79,7 +79,7 @@
       transform: translateX(-50%);
     }
     .action-btn,
-    .options-btn,
+    .tool-btn,
     .modal-btn {
       display: inline-flex;
       align-items: center;
@@ -93,7 +93,7 @@
       font-weight: 700;
       text-decoration: none;
       white-space: nowrap;
-      transition: transform .16s ease, background .16s ease, border-color .16s ease, opacity .16s ease;
+      transition: transform .16s ease, background .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease;
     }
     .action-btn {
       border: 1px solid #111827;
@@ -111,7 +111,7 @@
       box-shadow: none;
     }
     .action-btn svg,
-    .options-btn svg {
+    .tool-btn svg {
       width: 18px;
       height: 18px;
       fill: none;
@@ -126,46 +126,95 @@
       gap: 10px;
       margin-left: auto;
     }
-    .options-btn {
+    .tool-btn {
       border: 1px solid #cbd5e1;
       color: #1e293b;
       background: #fff;
     }
-    .options-btn:hover {
+    .tool-btn:hover {
       border-color: #93c5fd;
       color: var(--blue);
       background: var(--blue-soft);
     }
+    .donate-top-btn {
+      border-color: #fecdd3;
+      color: #be123c;
+      background: #fff7f8;
+    }
+    .donate-top-btn:hover {
+      border-color: #fda4af;
+      color: #9f1239;
+      background: #ffe4e6;
+    }
+    .donate-top-btn svg {
+      fill: currentColor;
+      stroke: none;
+    }
     .stage {
       position: fixed;
       inset: 64px 0 0;
-      display: flex;
-      justify-content: center;
-      padding: 22px;
-      background:
-        radial-gradient(circle at 10% 8%, rgba(37, 99, 235, .1), transparent 28%),
-        radial-gradient(circle at 92% 94%, rgba(14, 165, 233, .1), transparent 30%),
-        #eef2f7;
+      display: block;
+      padding: 0;
+      background: #fff;
     }
     .viewer-shell {
       position: relative;
-      width: min(1080px, 100%);
+      width: 100%;
       height: 100%;
       overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 18px;
       background: #fff;
-      box-shadow: 0 22px 64px rgba(15, 23, 42, .16);
     }
-    #pdf-frame {
+    .preview-scroll {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: #fff;
+    }
+    .preview-scroll::-webkit-scrollbar { width: 12px; }
+    .preview-scroll::-webkit-scrollbar-track {
+      border-left: 1px solid #e7eef8;
+      background: #f1f5f9;
+    }
+    .preview-scroll::-webkit-scrollbar-thumb {
+      border: 3px solid #f1f5f9;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+    }
+    .preview-scroll::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+    }
+    .image-preview {
+      position: relative;
+      z-index: 2;
       display: block;
+      width: 100%;
+      height: auto;
+      background: #fff;
+    }
+    .image-preview[hidden] { display: none; }
+    .pdf-frame {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
       width: 100%;
       height: 100%;
       border: 0;
+      opacity: 0;
+      pointer-events: none;
       background: #fff;
+    }
+    .pdf-frame.as-main-view {
+      position: relative;
+      z-index: 2;
+      opacity: 1;
+      pointer-events: auto;
     }
     .viewer-loading {
       position: absolute;
+      z-index: 5;
       inset: 0;
       display: grid;
       place-items: center;
@@ -175,7 +224,6 @@
       font-size: 15px;
       line-height: 1.7;
       text-align: center;
-      transition: opacity .2s ease;
     }
     .viewer-loading[hidden] { display: none; }
     .viewer-loading.error { color: #b42318; }
@@ -200,7 +248,8 @@
       transform: translate(-50%, 0);
     }
     dialog {
-      width: min(540px, calc(100vw - 32px));
+      width: min(560px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
       padding: 0;
       overflow: hidden;
       border: 0;
@@ -218,7 +267,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 18px;
-      padding: 22px 24px 16px;
+      padding: 20px 24px 15px;
       border-bottom: 1px solid #e7eef8;
       background: linear-gradient(135deg, #f8fbff, #eff6ff);
     }
@@ -252,15 +301,26 @@
       line-height: 1;
     }
     .icon-close:hover { color: #0f172a; background: #f8fafc; }
-    .modal-body { padding: 20px 24px 24px; }
+    .modal-body {
+      max-height: calc(100vh - 116px);
+      overflow-y: auto;
+      padding: 18px 24px 22px;
+    }
+    .modal-body::-webkit-scrollbar { width: 10px; }
+    .modal-body::-webkit-scrollbar-track { background: #f1f5f9; }
+    .modal-body::-webkit-scrollbar-thumb {
+      border: 2px solid #f1f5f9;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+    }
     .info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
     .info-item {
       min-width: 0;
-      padding: 13px 14px;
+      padding: 11px 13px;
       border: 1px solid #e2e8f0;
       border-radius: 13px;
       background: #f8fafc;
@@ -278,7 +338,7 @@
       overflow-wrap: anywhere;
       color: #172033;
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.45;
     }
     .mode-pill {
       display: inline-flex !important;
@@ -290,22 +350,59 @@
       background: #eff6ff;
       font-size: 12px !important;
     }
+    .language-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      background: #fff;
+    }
+    .language-copy strong { display: block; font-size: 13px; }
+    .language-copy span { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .language-switch {
+      display: inline-flex;
+      flex: 0 0 auto;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 11px;
+      background: #eef2f7;
+    }
+    .language-switch button {
+      height: 32px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 8px;
+      color: #475569;
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .language-switch button.active {
+      color: #1d4ed8;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, .1);
+    }
     .options-note {
-      margin-top: 14px;
-      padding: 13px 15px;
+      margin-top: 12px;
+      padding: 11px 14px;
       border: 1px solid #bfdbfe;
       border-radius: 13px;
       color: #1e3a8a;
       background: #eff6ff;
-      font-size: 13px;
-      line-height: 1.65;
+      font-size: 12px;
+      line-height: 1.6;
     }
     .options-note strong { display: block; margin-bottom: 2px; }
     .modal-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 18px;
+      margin-top: 14px;
     }
     .modal-btn {
       height: 40px;
@@ -326,17 +423,17 @@
     }
     .modal-btn.primary:hover { background: #1d4ed8; }
     .modal-btn.donate {
-      border-color: #bfdbfe;
-      color: #1d4ed8;
-      background: #eff6ff;
+      border-color: #fecdd3;
+      color: #be123c;
+      background: #fff7f8;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .brand { min-width: 0; }
       .brand-copy { display: none; }
-      .action-btn { padding: 0 12px; }
-      .options-btn { padding: 0 12px; }
+      .action-btn,
+      .tool-btn { padding: 0 12px; }
     }
-    @media (max-width: 700px) {
+    @media (max-width: 720px) {
       .brand { display: none; }
       .actions {
         position: static;
@@ -344,11 +441,11 @@
         transform: none;
       }
       .action-btn { height: 40px; padding: 0 10px; font-size: 13px; }
-      .options-btn { width: 42px; padding: 0; }
-      .options-btn span { display: none; }
-      .stage { padding: 12px; }
+      .tool-btn { width: 42px; padding: 0; }
+      .tool-btn span { display: none; }
       .info-grid { grid-template-columns: 1fr; }
       .info-item.wide { grid-column: auto; }
+      .language-row { align-items: flex-start; flex-direction: column; }
       .modal-btn.primary { margin-left: 0; }
     }
   </style>
@@ -359,37 +456,44 @@
       <img src="icons/icon128.png" alt="">
       <div class="brand-copy">
         <strong>web to PDF for free</strong>
-        <span id="brand-subtitle">正在加载预览…</span>
+        <span id="brand-subtitle" data-i18n="loading">正在加载本地预览…</span>
       </div>
     </div>
 
     <div class="actions" role="group" aria-label="预览操作">
       <button class="action-btn" id="download-pdf" type="button" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
-        下载 PDF
+        <span data-i18n="downloadPdf">下载 PDF</span>
       </button>
       <button class="action-btn" id="download-png" type="button" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m5 17 4.5-4.5 3 3 2.5-2.5L19 17"/></svg>
-        下载 PNG
+        <span data-i18n="downloadPng">下载 PNG</span>
       </button>
       <button class="action-btn" id="print-pdf" type="button" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>
-        打印
+        <span data-i18n="print">打印</span>
       </button>
     </div>
 
     <div class="right-actions">
-      <button class="options-btn" id="options-button" type="button" aria-haspopup="dialog" aria-controls="options-dialog">
+      <a class="tool-btn donate-top-btn" id="top-donate-button" href="donate.html" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.7a5.1 5.1 0 0 0-7.2 0L12 7.3l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 21l8.8-8.1a5.1 5.1 0 0 0 0-7.2Z"/></svg>
+        <span data-i18n="donate">捐赠</span>
+      </a>
+      <button class="tool-btn" id="options-button" type="button" aria-haspopup="dialog" aria-controls="options-dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.86 2.86-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.56v-.1A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.86-2.86.06-.06A1.7 1.7 0 0 0 4.2 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H2.4V9.56h.1A1.7 1.7 0 0 0 4.2 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06L6.66 3.8l.06.06A1.7 1.7 0 0 0 8.6 4.2a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V2.4h4v.1A1.7 1.7 0 0 0 15 4.2a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.86 2.86-.06.06A1.7 1.7 0 0 0 19.4 8.6c.15.4.37.75.7 1 .3.25.7.4 1.1.4h.1v4h-.1a1.7 1.7 0 0 0-1.8 1Z"/></svg>
-        <span>选项</span>
+        <span data-i18n="options">选项</span>
       </button>
     </div>
   </header>
 
   <main class="stage">
-    <section class="viewer-shell" aria-label="PDF 预览内容">
-      <iframe id="pdf-frame" title="PDF 预览"></iframe>
-      <div class="viewer-loading" id="viewer-loading">正在加载本地预览…</div>
+    <section class="viewer-shell" aria-label="页面预览">
+      <div class="preview-scroll" id="preview-scroll">
+        <img class="image-preview" id="image-preview" alt="页面预览" hidden>
+        <iframe class="pdf-frame" id="pdf-frame" title="PDF 预览" data-i18n-title="pdfFrameTitle"></iframe>
+        <div class="viewer-loading" id="viewer-loading" data-i18n="loading">正在加载本地预览…</div>
+      </div>
     </section>
   </main>
 
@@ -398,46 +502,58 @@
   <dialog id="options-dialog" aria-labelledby="options-title">
     <div class="modal-head">
       <div>
-        <span class="eyebrow">预览选项</span>
-        <h2 id="options-title">导出内容与文件信息</h2>
+        <span class="eyebrow" data-i18n="optionsEyebrow">预览选项</span>
+        <h2 id="options-title" data-i18n="optionsTitle">导出内容与文件信息</h2>
       </div>
-      <button class="icon-close" id="close-options-icon" type="button" aria-label="关闭选项">×</button>
+      <button class="icon-close" id="close-options-icon" type="button" data-i18n-aria="closeLabel" aria-label="关闭选项">×</button>
     </div>
     <div class="modal-body">
       <div class="info-grid">
         <div class="info-item">
-          <span>导出范围</span>
+          <span data-i18n="scope">导出范围</span>
           <strong><span class="mode-pill" id="info-mode">—</span></strong>
         </div>
         <div class="info-item">
-          <span>生成时间</span>
+          <span data-i18n="generatedAt">生成时间</span>
           <strong id="info-time">—</strong>
         </div>
         <div class="info-item wide">
-          <span>页面标题</span>
+          <span data-i18n="pageTitle">页面标题</span>
           <strong id="info-title">—</strong>
         </div>
         <div class="info-item wide">
-          <span>PDF 文件</span>
+          <span data-i18n="pdfFile">PDF 文件</span>
           <strong id="info-pdf">—</strong>
         </div>
         <div class="info-item wide">
-          <span>PNG 图片</span>
+          <span data-i18n="pngFile">PNG 图片</span>
           <strong id="info-png">—</strong>
         </div>
         <div class="info-item wide">
-          <span>页面尺寸</span>
+          <span data-i18n="pageSize">页面尺寸</span>
           <strong id="info-size">—</strong>
         </div>
       </div>
+
+      <div class="language-row">
+        <div class="language-copy">
+          <strong data-i18n="languageTitle">界面语言</strong>
+          <span data-i18n="languageHelp">切换预览页与选项弹窗的显示语言。</span>
+        </div>
+        <div class="language-switch" role="group" aria-label="Language">
+          <button type="button" data-language="zh-CN">简体中文</button>
+          <button type="button" data-language="en">English</button>
+        </div>
+      </div>
+
       <div class="options-note">
-        <strong>操作说明</strong>
-        下载 PDF、下载 PNG 和打印都在顶部工具栏直接完成；此选项信息只在当前弹窗中显示，不会跳转到新的设置页面。
+        <strong data-i18n="noteTitle">操作说明</strong>
+        <span data-i18n="noteBody">下载 PDF、下载 PNG 和打印都在顶部工具栏直接完成；此选项信息只在当前弹窗中显示，不会跳转到新的设置页面。</span>
       </div>
       <div class="modal-actions">
-        <a class="modal-btn donate" href="donate.html" target="_blank" rel="noopener noreferrer">♥ 捐赠支持</a>
-        <a class="modal-btn" id="repo-link" href="https://github.com/Wulijingjing/web-to-pdf-for-free" target="_blank" rel="noopener noreferrer">GitHub 开源仓库</a>
-        <button class="modal-btn primary" id="close-options-button" type="button">关闭</button>
+        <a class="modal-btn donate" href="donate.html" target="_blank" rel="noopener noreferrer" data-i18n="donateAction">♥ 捐赠支持</a>
+        <a class="modal-btn" id="repo-link" href="https://github.com/Wulijingjing/web-to-pdf-for-free" target="_blank" rel="noopener noreferrer" data-i18n="repoAction">GitHub 开源仓库</a>
+        <button class="modal-btn primary" id="close-options-button" type="button" data-i18n="closeLabel">关闭</button>
       </div>
     </div>
   </dialog>
