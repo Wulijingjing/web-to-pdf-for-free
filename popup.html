@@ -82,6 +82,71 @@
       color: #1d4ed8;
       font-weight: 600;
     }
+    .donate-backdrop {
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      background: rgba(15, 23, 42, .56);
+      backdrop-filter: blur(2px);
+    }
+    .donate-backdrop[hidden] { display: none; }
+    .donate-dialog {
+      position: relative;
+      width: 100%;
+      max-height: 100%;
+      overflow-y: auto;
+      padding: 18px 16px 16px;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 24px 70px rgba(15, 23, 42, .34);
+      text-align: center;
+    }
+    .modal-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      margin: 0;
+      padding: 0;
+      border: 1px solid #dbe3ef;
+      border-radius: 8px;
+      color: #64748b;
+      background: #fff;
+      text-align: center;
+      font-size: 19px;
+      line-height: 1;
+    }
+    .modal-close:hover { color: #0f172a; background: #f8fafc; }
+    .donate-dialog h2 {
+      margin: 0 0 4px;
+      padding: 0 26px;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .donate-dialog .donate-lead {
+      margin: 0 0 11px;
+      color: #64748b;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .donate-dialog img {
+      display: block;
+      width: min(196px, 100%);
+      height: auto;
+      margin: 0 auto 11px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, .18);
+    }
+    .donate-dialog .donate-note {
+      margin: 0;
+      color: #1e3a8a;
+      font-size: 11px;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
@@ -103,6 +168,15 @@
     </div>
     <button class="donate" id="donate-button" type="button">🥤 请喝杯可乐</button>
     <button class="source" id="source-button" type="button">在 GitHub 查看开源源码</button>
+  </div>
+  <div class="donate-backdrop" id="donate-modal" hidden>
+    <section class="donate-dialog" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title">
+      <button class="modal-close" id="close-donate-button" type="button" aria-label="关闭">×</button>
+      <h2 id="donate-modal-title">🥤 请作者喝杯可乐</h2>
+      <p class="donate-lead">如果它帮你省了点时间，欢迎扫码随意支持。</p>
+      <img src="assets/alipay-qr.jpg" alt="支付宝收款码">
+      <p class="donate-note">所有功能保持免费，捐赠完全自愿；不捐也能照常使用。</p>
+    </section>
   </div>
   <script src="config.js"></script>
   <script src="popup.js"></script>

@@ -6,25 +6,29 @@ document.querySelectorAll('button[data-mode]').forEach((btn) => {
   });
 });
 
-function openProjectPage(target) {
-  let url;
-  if (target === 'donate.html') {
-    url = chrome.runtime.getURL(target);
-  } else if (typeof target === 'string' && /^https:\/\//.test(target)) {
-    url = target;
-  } else {
-    return;
-  }
-  chrome.tabs.create({ url });
-  window.close();
-}
-
 const publicConfig = globalThis.WEB_TO_PDF_CONFIG || {};
+const donateModal = document.getElementById('donate-modal');
 
 document.getElementById('donate-button')?.addEventListener('click', () => {
-  openProjectPage(publicConfig.donationPage);
+  donateModal.hidden = false;
+  document.getElementById('close-donate-button')?.focus();
 });
 
 document.getElementById('source-button')?.addEventListener('click', () => {
-  openProjectPage(publicConfig.projectUrl);
+  if (typeof publicConfig.projectUrl === 'string' && /^https:\/\//.test(publicConfig.projectUrl)) {
+    chrome.tabs.create({ url: publicConfig.projectUrl });
+    window.close();
+  }
+});
+
+function closeDonateModal() {
+  donateModal.hidden = true;
+}
+
+document.getElementById('close-donate-button')?.addEventListener('click', closeDonateModal);
+donateModal?.addEventListener('click', (event) => {
+  if (event.target === donateModal) closeDonateModal();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !donateModal.hidden) closeDonateModal();
 });

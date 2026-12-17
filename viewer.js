@@ -22,6 +22,12 @@ const translations = {
     noteTitle: '操作说明',
     noteBody: '下载 PDF、下载 PNG 和打印都在顶部工具栏直接完成；此选项信息只在当前弹窗中显示，不会跳转到新的设置页面。',
     donateAction: '🥤 请喝杯可乐',
+    donateEyebrow: '请作者喝一杯',
+    donateTitle: '🥤 请作者喝杯可乐',
+    donateLead: '如果它帮你省了点时间，欢迎扫码随意支持。',
+    donateNote: '所有功能保持免费，捐赠完全自愿；不捐也能照常使用。',
+    qrAlt: '支付宝收款码',
+    closeDonateLabel: '关闭捐赠弹窗',
     repoAction: 'GitHub 开源仓库',
     closeLabel: '关闭',
     closeIconLabel: '关闭选项',
@@ -60,6 +66,12 @@ const translations = {
     noteTitle: 'How it works',
     noteBody: 'Download PDF, Download PNG and Print are available directly in the top toolbar. These options are shown only in this dialog and do not open another settings page.',
     donateAction: '🥤 Buy me a cola',
+    donateEyebrow: 'BUY ME A COLA',
+    donateTitle: '🥤 Buy the author a cold cola',
+    donateLead: 'If this tool saved you a few minutes, feel free to scan and support the project.',
+    donateNote: 'All features stay free and donations are completely optional. You can keep using everything without donating.',
+    qrAlt: 'Alipay donation QR code',
+    closeDonateLabel: 'Close donation dialog',
     repoAction: 'GitHub repository',
     closeLabel: 'Close',
     closeIconLabel: 'Close options',
@@ -94,6 +106,12 @@ const elements = {
   optionsDialog: document.getElementById('options-dialog'),
   closeOptionsIcon: document.getElementById('close-options-icon'),
   closeOptionsButton: document.getElementById('close-options-button'),
+  topDonateButton: document.getElementById('top-donate-button'),
+  optionsDonateButton: document.getElementById('options-donate-button'),
+  donateDialog: document.getElementById('donate-dialog'),
+  closeDonateIcon: document.getElementById('close-donate-icon'),
+  closeDonateButton: document.getElementById('close-donate-button'),
+  donateQr: document.getElementById('donate-qr'),
   infoMode: document.getElementById('info-mode'),
   infoTime: document.getElementById('info-time'),
   infoTitle: document.getElementById('info-title'),
@@ -217,6 +235,7 @@ function applyLanguage(language) {
   });
 
   elements.imagePreview.alt = t('previewAlt');
+  elements.donateQr.alt = t('qrAlt');
   elements.languageButtons.forEach((button) => {
     const active = button.dataset.language === state.language;
     button.classList.toggle('active', active);
@@ -335,6 +354,17 @@ function closeOptions() {
   else elements.optionsDialog.removeAttribute('open');
 }
 
+function openDonateDialog() {
+  if (elements.optionsDialog.open) closeOptions();
+  if (typeof elements.donateDialog.showModal === 'function') elements.donateDialog.showModal();
+  else elements.donateDialog.setAttribute('open', '');
+}
+
+function closeDonateDialog() {
+  if (typeof elements.donateDialog.close === 'function') elements.donateDialog.close();
+  else elements.donateDialog.removeAttribute('open');
+}
+
 function bindEvents() {
   elements.downloadPdf.addEventListener('click', async () => {
     if (!state.record || !state.pdfUrl) return;
@@ -350,10 +380,17 @@ function bindEvents() {
 
   elements.printPdf.addEventListener('click', printPdf);
   elements.optionsButton.addEventListener('click', openOptions);
+  elements.topDonateButton.addEventListener('click', openDonateDialog);
+  elements.optionsDonateButton.addEventListener('click', openDonateDialog);
   elements.closeOptionsIcon.addEventListener('click', closeOptions);
   elements.closeOptionsButton.addEventListener('click', closeOptions);
+  elements.closeDonateIcon.addEventListener('click', closeDonateDialog);
+  elements.closeDonateButton.addEventListener('click', closeDonateDialog);
   elements.optionsDialog.addEventListener('click', (event) => {
     if (event.target === elements.optionsDialog) closeOptions();
+  });
+  elements.donateDialog.addEventListener('click', (event) => {
+    if (event.target === elements.donateDialog) closeDonateDialog();
   });
 
   elements.languageButtons.forEach((button) => {

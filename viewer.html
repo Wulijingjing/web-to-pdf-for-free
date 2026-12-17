@@ -427,6 +427,35 @@
       color: #be123c;
       background: #fff7f8;
     }
+    #donate-dialog { width: min(430px, calc(100vw - 32px)); }
+    .donate-dialog-body {
+      max-height: calc(100vh - 116px);
+      overflow-y: auto;
+      padding: 18px 24px 22px;
+      text-align: center;
+    }
+    .donate-dialog-body img {
+      display: block;
+      width: min(260px, 100%);
+      height: auto;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(37, 99, 235, .18);
+    }
+    .donate-dialog-body .donate-lead {
+      margin: 0 0 6px;
+      color: #334155;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .donate-dialog-body .donate-note {
+      margin: 0 0 16px;
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .donate-dialog-actions { display: flex; justify-content: center; }
+    .donate-dialog-actions .modal-btn.primary { margin-left: 0; }
     @media (max-width: 960px) {
       .brand { min-width: 0; }
       .brand-copy { display: none; }
@@ -476,10 +505,10 @@
     </div>
 
     <div class="right-actions">
-      <a class="tool-btn donate-top-btn" id="top-donate-button" href="donate.html" target="_blank" rel="noopener noreferrer">
+      <button class="tool-btn donate-top-btn" id="top-donate-button" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.7a5.1 5.1 0 0 0-7.2 0L12 7.3l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 21l8.8-8.1a5.1 5.1 0 0 0 0-7.2Z"/></svg>
         <span data-i18n="donate">捐赠</span>
-      </a>
+      </button>
       <button class="tool-btn" id="options-button" type="button" aria-haspopup="dialog" aria-controls="options-dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.86 2.86-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.56v-.1A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.86-2.86.06-.06A1.7 1.7 0 0 0 4.2 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H2.4V9.56h.1A1.7 1.7 0 0 0 4.2 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06L6.66 3.8l.06.06A1.7 1.7 0 0 0 8.6 4.2a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V2.4h4v.1A1.7 1.7 0 0 0 15 4.2a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.86 2.86-.06.06A1.7 1.7 0 0 0 19.4 8.6c.15.4.37.75.7 1 .3.25.7.4 1.1.4h.1v4h-.1a1.7 1.7 0 0 0-1.8 1Z"/></svg>
         <span data-i18n="options">选项</span>
@@ -551,9 +580,27 @@
         <span data-i18n="noteBody">下载 PDF、下载 PNG 和打印都在顶部工具栏直接完成；此选项信息只在当前弹窗中显示，不会跳转到新的设置页面。</span>
       </div>
       <div class="modal-actions">
-        <a class="modal-btn donate" href="donate.html" target="_blank" rel="noopener noreferrer" data-i18n="donateAction">🥤 请喝杯可乐</a>
+        <button class="modal-btn donate" id="options-donate-button" type="button" data-i18n="donateAction">🥤 请喝杯可乐</button>
         <a class="modal-btn" id="repo-link" href="https://github.com/Wulijingjing/web-to-pdf-for-free" target="_blank" rel="noopener noreferrer" data-i18n="repoAction">GitHub 开源仓库</a>
         <button class="modal-btn primary" id="close-options-button" type="button" data-i18n="closeLabel">关闭</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="donate-dialog" aria-labelledby="donate-title">
+    <div class="modal-head">
+      <div>
+        <span class="eyebrow" data-i18n="donateEyebrow">请作者喝一杯</span>
+        <h2 id="donate-title" data-i18n="donateTitle">🥤 请作者喝杯可乐</h2>
+      </div>
+      <button class="icon-close" id="close-donate-icon" type="button" data-i18n-aria="closeDonateLabel" aria-label="关闭捐赠弹窗">×</button>
+    </div>
+    <div class="donate-dialog-body">
+      <img id="donate-qr" src="assets/alipay-qr.jpg" alt="支付宝收款码" data-i18n-alt="qrAlt">
+      <p class="donate-lead" data-i18n="donateLead">如果它帮你省了点时间，欢迎扫码随意支持。</p>
+      <p class="donate-note" data-i18n="donateNote">所有功能保持免费，捐赠完全自愿；不捐也能照常使用。</p>
+      <div class="donate-dialog-actions">
+        <button class="modal-btn primary" id="close-donate-button" type="button" data-i18n="closeLabel">关闭</button>
       </div>
     </div>
   </dialog>
